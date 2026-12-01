@@ -6,21 +6,21 @@
 ```bash
 npm install
 cp .env.example .env
-# ولّد هاش كلمة سر الأدمن وحطه في ADMIN_PASSWORD_HASH داخل .env (متكتبش كلمة السر في الشات أبدًا):
-node scripts/hash-password.js "كلمة-سر-قوية-من-اختيارك"
+# (اختياري فقط لو هتستخدم بديل env بدل /admin/setup) ولّد هاش وحطه في ADMIN_PASSWORD_HASH:
+# node scripts/hash-password.js "كلمة-سر-قوية-من-اختيارك"
 npx prisma db push
 npm run db:seed   # 4 حسابات تجريبية موسومة [تجريبي] — احذفها من /admin/accounts
 npm run dev       # http://localhost:3000
 ```
-دخول الإدارة: `/admin/login` بالإيميل في `ADMIN_EMAIL` وكلمة السر اللي عملت لها الهاش.
+دخول الإدارة: أول مرة ادخل `/admin/setup` وأنشئ حساب المالك (الاسم + الإيميل + كلمة سر من اختيارك) — الصفحة بتتقفل تلقائيًا بعد أول مالك، وصفحة `/admin/login` بتعرض زر الإعداد طول ما مفيش مالك. (البديل الاختياري: `ADMIN_EMAIL` + `ADMIN_PASSWORD_HASH` في `.env` — أول دخول بيهم بينشئ المالك.)
 
 ## النشر على Vercel (مجاني، من غير كارت)
 1. اعمل ريبو GitHub باسم **`pes-mobile-store`** وفعّله في Muse GitHub App، وارفع المشروع.
 2. على Vercel: Import للريبو (Next.js بيُكتشف تلقائيًا — لا حاجة لـ vercel.json).
 3. من Vercel Storage اعمل **Neon Postgres** واربطه بالمشروع (هيتظبط `DATABASE_URL` تلقائيًا).
-4. انسخ `prisma/schema.postgres.prisma` فوق `prisma/schema.prisma` (تغيير provider لـ postgresql) قبل أول Deploy، أو شغّل `npx prisma db push` على قاعدة Neon.
-5. حط متغيرات البيئة في Vercel Settings: `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `PAYMOB_ENABLED=false`, `NEXT_PUBLIC_BASE_URL=https://your-domain`.
-6. بعد النشر: ادخل `/admin/settings` وحط اسم المتجر ورقم الواتساب وأرقام الدفع اليدوي، احذف التجريبي، أضف حساباتك (بيانات التسليم في خانة الإدارة فقط — لا تظهر للزوار أبدًا).
+4. `prisma/schema.prisma` مضبوط على `postgresql` أصلًا، وأمر البناء (`npm run build`) بيشغّل `prisma db push` تلقائيًا قبل `next build` — يعني الجداول بتتنشأ/تتزامن على Neon مع كل Deploy، من غير خطوة يدوية.
+5. حط متغيرات البيئة في Vercel Settings: `SESSION_SECRET`, `PAYMOB_ENABLED=false`, `NEXT_PUBLIC_BASE_URL=https://your-domain`. (`ADMIN_EMAIL` + `ADMIN_PASSWORD_HASH` اختيارية كبديل احتياطي فقط — المالك بيتنشأ من الموقع نفسه.)
+6. بعد النشر: ادخل `/admin/setup` وأنشئ حساب المالك (بيزرع الإعدادات + 4 حسابات تجريبية لو القاعدة فاضية)، وبعدين من `/admin/settings` حط اسم المتجر ورقم الواتساب وأرقام الدفع اليدوي، احذف التجريبي، أضف حساباتك (بيانات التسليم في خانة الإدارة فقط — لا تظهر للزوار أبدًا).
 
 ملحوظة رفع الإيصالات: محليًا بتتحفظ في `public/uploads`. على Vercel الملفات مؤقتة — للإنتاج اربط Vercel Blob أو اطلب الإيصال واتساب كبديل.
 
@@ -41,7 +41,7 @@ npm run build        # لازم ينجح قبل النشر
 
 ## الأدمنز والصلاحيات
 - الأدوار: **OWNER مالك** (كل حاجة + إدارة الأدمنز والإعدادات وسجل النشاط) / **ADMIN أدمن** (حسابات + طلبات + تسليم) / **MODERATOR مشرف** (عرض + تأكيد إيصالات فقط، مبيشوفش بيانات التسليم).
-- أول مالك بيتنشأ من `ADMIN_EMAIL` + `ADMIN_PASSWORD_HASH` في `.env` (عند أول دخول أو `npm run db:seed`). مفيش تسجيل ذاتي للأدمنز.
+- أول مالك بيتنشأ من صفحة `/admin/setup` (متاحة فقط طول ما مفيش أي أدمن، وبتتقفل بعدها بـ 403). البديل الاحتياطي: `ADMIN_EMAIL` + `ADMIN_PASSWORD_HASH` في `.env` (عند أول دخول أو `npm run db:seed`). مفيش تسجيل ذاتي للأدمنز بعد الإعداد الأولي.
 - المالك يضيف أدمنز من `/admin/admins`: الاسم + الإيميل + الدور + كلمة سر مؤقتة — الأدمن الجديد بيغيّرها إجباريًا أول دخول. المالك يقدر يغيّر الدور، يعطّل/يفعّل، يعيد تعيين كلمة السر، ويحذف — بس ميقدرش يحذف/ينزّل نفسه ولا آخر مالك.
 - كل إجراء مهم بيتسجل في `/admin/audit` (للمالك فقط).
 
