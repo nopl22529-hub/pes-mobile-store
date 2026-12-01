@@ -1,0 +1,2 @@
+export const dynamic="force-dynamic";import {prisma} from "@/lib/prisma";import AccountForm from "@/components/AccountForm";import {notFound} from "next/navigation";
+export default async function P({params}:{params:{id:string}}){let a:any=null;try{a=await prisma.account.findUnique({where:{id:params.id}})}catch{}if(!a)notFound();return <div><h1 className="text-2xl font-extrabold mb-4">تعديل حساب</h1><AccountForm initial={a}/></div>}

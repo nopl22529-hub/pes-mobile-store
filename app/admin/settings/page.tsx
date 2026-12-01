@@ -1,0 +1,2 @@
+export const dynamic="force-dynamic";import {getSettings} from "@/lib/settings";import SettingsForm from "./SettingsForm";import {getSession} from "@/lib/auth";
+export default async function P(){const s=await getSession();if(s?.role!=="OWNER")return <p className="bg-white rounded-2xl shadow p-6 font-bold">الإعدادات للمالك فقط.</p>;const st=await getSettings();return <div><h1 className="text-2xl font-extrabold mb-4">إعدادات المتجر</h1><SettingsForm initial={st}/></div>}

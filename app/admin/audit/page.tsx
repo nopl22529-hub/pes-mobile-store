@@ -1,0 +1,6 @@
+export const dynamic="force-dynamic";import {prisma} from "@/lib/prisma";import {getSession} from "@/lib/auth";
+export default async function Page(){const s=await getSession();if(s?.role!=="OWNER")return <p className="bg-white rounded-2xl shadow p-6 font-bold">سجل النشاط للمالك فقط.</p>;
+ let rows:any[]=[];try{rows=await prisma.auditLog.findMany({orderBy:{createdAt:"desc"},take:100})}catch{}
+ return <div><h1 className="text-2xl font-extrabold">سجل النشاط</h1><div className="bg-white rounded-2xl shadow mt-4 overflow-x-auto"><table className="w-full text-sm"><thead><tr className="bg-slate-100"><th className="p-3 text-start">الوقت</th><th className="p-3 text-start">مين</th><th className="p-3 text-start">عمل إيه</th><th className="p-3 text-start">على إيه</th><th className="p-3 text-start">تفاصيل</th></tr></thead><tbody>
+ {rows.map((r:any)=><tr key={r.id} className="border-t"><td className="p-3">{new Date(r.createdAt).toLocaleString("ar-EG")}</td><td className="p-3" dir="ltr">{r.actorEmail}</td><td className="p-3">{r.action}</td><td className="p-3">{r.target}</td><td className="p-3">{r.details}</td></tr>)}
+ </tbody></table>{rows.length===0&&<p className="p-4 text-slate-500">لا نشاط مسجل بعد.</p>}</div></div>}

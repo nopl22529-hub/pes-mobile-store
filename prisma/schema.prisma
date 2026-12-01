@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id            String    @id @default(cuid())
+  title         String
+  description   String    @default("")
+  priceEGP      Int
+  coins         Int       @default(0)
+  gp            Int       @default(0)
+  teamStrength  Int       @default(0)
+  players       String    @default("[]")
+  tags          String    @default("[]")
+  coverImage    String    @default("")
+  gallery       String    @default("[]")
+  status        String    @default("available")
+  deliveryInfo  String    @default("")
+  isDemo        Boolean   @default(false)
+  reservedUntil DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  orders        Order[]
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  orderNumber   String   @unique
+  accountId     String
+  account       Account  @relation(fields: [accountId], references: [id])
+  buyerName     String
+  buyerPhone    String
+  buyerEmail    String   @default("")
+  paymentMethod String
+  status        String   @default("pending_payment")
+  amountEGP     Int
+  paymobOrderId String   @default("")
+  receiptUrl    String   @default("")
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Settings {
+  id                 Int    @id @default(1)
+  storeName          String @default("متجر حسابات بيس موبايل")
+  whatsappNumber     String @default("01000000000")
+  fawryNumber        String @default("")
+  vodafoneCashNumber String @default("")
+  instapayHandle     String @default("")
+  announcement       String @default("تسليم فوري عبر واتساب بعد تأكيد الدفع — ضمان على بيانات الحساب")
+}
+
+model AdminUser {
+  id                 String    @id @default(cuid())
+  name               String
+  email              String    @unique
+  passwordHash       String
+  role               String    @default("ADMIN")
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  lastLoginAt        DateTime?
+  createdBy          String    @default("env-seed")
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorEmail String
+  action     String
+  target     String   @default("")
+  details    String   @default("")
+  createdAt  DateTime @default(now())
+}

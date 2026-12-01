@@ -1,0 +1,3 @@
+import {NextResponse} from "next/server";import type {NextRequest} from "next/server";import {jwtVerify} from "jose";
+export async function middleware(req:NextRequest){const p=req.nextUrl.pathname;if(p.startsWith("/admin")&&!p.startsWith("/admin/login")){const t=req.cookies.get("admin_session")?.value;if(!t)return NextResponse.redirect(new URL("/admin/login",req.url));try{await jwtVerify(t,new TextEncoder().encode(process.env.SESSION_SECRET||"dev-secret-change-me"))}catch{return NextResponse.redirect(new URL("/admin/login",req.url))}}return NextResponse.next()}
+export const config={matcher:["/admin/:path*"]};

@@ -1,0 +1,4 @@
+export const dynamic="force-dynamic";import {prisma} from "@/lib/prisma";import {getSession} from "@/lib/auth";import AdminsClient from "./AdminsClient";
+export default async function Page(){const s=await getSession();if(s?.role!=="OWNER")return <p className="bg-white rounded-2xl shadow p-6 font-bold">صفحة الأدمنز للمالك فقط.</p>;
+ let rows:any[]=[];try{rows=await prisma.adminUser.findMany({orderBy:{createdAt:"asc"},select:{id:true,name:true,email:true,role:true,isActive:true,mustChangePassword:true,lastLoginAt:true,createdBy:true,createdAt:true}})}catch{}
+ return <div><h1 className="text-2xl font-extrabold">إدارة الأدمنز</h1><p className="text-slate-600 mt-1">المالك فقط يضيف ويعدّل الأدمنز. مفيش تسجيل ذاتي للأدمنز.</p><AdminsClient initial={JSON.parse(JSON.stringify(rows))} me={s.email}/></div>}

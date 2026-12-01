@@ -1,0 +1,4 @@
+import {NextResponse} from "next/server";import {prisma} from "@/lib/prisma";import {getSession,hasRole} from "@/lib/auth";import {logAction} from "@/lib/audit";
+export async function POST(req:Request){const s=await getSession();if(!hasRole(s,["OWNER"]))return NextResponse.json({error:"للمالك فقط"},{status:403});const b=await req.json();
+ await prisma.settings.upsert({where:{id:1},update:{storeName:b.storeName,whatsappNumber:b.whatsappNumber,fawryNumber:b.fawryNumber,vodafoneCashNumber:b.vodafoneCashNumber,instapayHandle:b.instapayHandle,announcement:b.announcement},create:{id:1,storeName:b.storeName,whatsappNumber:b.whatsappNumber,fawryNumber:b.fawryNumber,vodafoneCashNumber:b.vodafoneCashNumber,instapayHandle:b.instapayHandle,announcement:b.announcement}});
+ await logAction(s!.email,"settings.updated","settings",b.storeName);return NextResponse.json({ok:true});}

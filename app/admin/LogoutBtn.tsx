@@ -1,0 +1,1 @@
+"use client";export default function LogoutBtn(){return <button className="px-3 py-1.5 bg-red-100 text-red-700 rounded-lg font-bold" onClick={async()=>{await fetch("/api/admin/logout",{method:"POST"});location.href="/admin/login"}}>خروج</button>}

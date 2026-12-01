@@ -1,0 +1,12 @@
+export const dynamic="force-dynamic";import {prisma} from "@/lib/prisma";import Link from "next/link";import {fmtEGP,statusAr} from "@/lib/helpers";import {getSession} from "@/lib/auth";
+export default async function Admin(){const s=await getSession();let st={av:0,sold:0,res:0,rev:0,pend:0};let recent:any[]=[];
+ try{const [av,sold,res,paid,pend,rec]=await Promise.all([prisma.account.count({where:{status:"available"}}),prisma.account.count({where:{status:"sold"}}),prisma.account.count({where:{status:"reserved"}}),prisma.order.findMany({where:{status:{in:["paid","delivered"]}}}),prisma.order.count({where:{status:"payment_review"}}),prisma.order.findMany({orderBy:{createdAt:"desc"},take:5,include:{account:true}})]);st={av,sold,res,rev:paid.reduce((a,x)=>a+x.amountEGP,0),pend};recent=rec}catch{}
+ const cards=[["حسابات متاحة",st.av],["تم بيعها",st.sold],["محجوزة",st.res],["إيصالات بانتظار المراجعة",st.pend],["مبيعات مؤكدة",fmtEGP(st.rev)]];
+ return <div><h1 className="text-3xl font-extrabold">لوحة التحكم</h1>
+ <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mt-4">{cards.map(([l,v],i)=><div key={i} className="bg-white rounded-2xl shadow p-4"><p className="text-slate-500 text-sm">{l}</p><p className="text-2xl font-bold mt-1">{v}</p></div>)}</div>
+ <div className="flex flex-wrap gap-3 mt-5"><Link href="/admin/accounts" className="bg-slate-900 text-white px-4 py-2 rounded-xl font-bold">الحسابات</Link>{s?.role!=="MODERATOR"&&<Link href="/admin/accounts/new" className="bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold">+ حساب جديد</Link>}<Link href="/admin/orders" className="bg-indigo-600 text-white px-4 py-2 rounded-xl font-bold">الطلبات ({st.pend} للمراجعة)</Link>{s?.role==="OWNER"&&<Link href="/admin/admins" className="bg-amber-600 text-white px-4 py-2 rounded-xl font-bold">إدارة الأدمنز</Link>}</div>
+ <h2 className="font-bold text-xl mt-6 mb-2">أحدث الطلبات</h2><div className="bg-white rounded-2xl shadow divide-y">
+ {recent.map((o:any)=><div key={o.id} className="p-3 flex justify-between gap-2"><span dir="ltr">{o.orderNumber}</span><span>{o.account.title}</span><span className="font-bold">{statusAr(o.status)}</span></div>)}
+ {recent.length===0&&<p className="p-4 text-slate-500">لا طلبات بعد.</p>}</div>
+ {s?.role==="OWNER"&&<p className="text-sm text-slate-500 mt-4">كمالك: من «إدارة الأدمنز» تقدر تضيف أدمنز براحتك (اسم + إيميل + دور + كلمة سر مؤقتة)، وهم يغيّروها أول دخول. الإعدادات وسجل النشاط للمالك فقط.</p>}
+ </div>}

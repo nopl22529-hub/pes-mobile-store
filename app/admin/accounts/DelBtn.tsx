@@ -1,0 +1,1 @@
+"use client";export default function DelBtn({id}:{id:string}){return <button className="text-red-600 underline ms-2" onClick={async()=>{if(!confirm("حذف الحساب؟"))return;await fetch("/api/admin/accounts",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});location.reload()}}>حذف</button>}
