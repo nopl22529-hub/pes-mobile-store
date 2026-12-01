@@ -7,6 +7,19 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Customer {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  phone        String    @default("")
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  listings     Account[] @relation("SellerListings")
+  orders       Order[]   @relation("CustomerOrders")
+}
+
 model Account {
   id            String    @id @default(cuid())
   title         String
@@ -22,6 +35,10 @@ model Account {
   status        String    @default("available")
   deliveryInfo  String    @default("")
   isDemo        Boolean   @default(false)
+  sellerId      String?
+  seller        Customer? @relation("SellerListings", fields: [sellerId], references: [id])
+  reviewStatus  String    @default("approved")
+  sellerNote    String    @default("")
   reservedUntil DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -29,21 +46,42 @@ model Account {
 }
 
 model Order {
-  id            String   @id @default(cuid())
-  orderNumber   String   @unique
-  accountId     String
-  account       Account  @relation(fields: [accountId], references: [id])
-  buyerName     String
-  buyerPhone    String
-  buyerEmail    String   @default("")
-  paymentMethod String
-  status        String   @default("pending_payment")
-  amountEGP     Int
-  paymobOrderId String   @default("")
-  receiptUrl    String   @default("")
-  notes         String   @default("")
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                  String    @id @default(cuid())
+  orderNumber         String    @unique
+  accountId           String
+  account             Account   @relation(fields: [accountId], references: [id])
+  customerId          String?
+  customer            Customer? @relation("CustomerOrders", fields: [customerId], references: [id])
+  buyerName           String
+  buyerPhone          String
+  buyerEmail          String    @default("")
+  paymentMethod       String
+  status              String    @default("pending_payment")
+  amountEGP           Int
+  paymobOrderId       String    @default("")
+  receiptUrl          String    @default("")
+  notes               String    @default("")
+  handledBy           String    @default("")
+  sellerAmountEGP     Int       @default(0)
+  superAdminAmountEGP Int       @default(0)
+  adminAmountEGP      Int       @default(0)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  earnings            Earning[]
+}
+
+model Earning {
+  id              String    @id @default(cuid())
+  orderId         String
+  order           Order     @relation(fields: [orderId], references: [id])
+  beneficiaryType String
+  beneficiaryId   String
+  amountEGP       Int
+  status          String    @default("pending")
+  createdAt       DateTime  @default(now())
+  paidAt          DateTime?
+
+  @@unique([orderId, beneficiaryType, beneficiaryId])
 }
 
 model Settings {
@@ -54,6 +92,8 @@ model Settings {
   vodafoneCashNumber String @default("")
   instapayHandle     String @default("")
   announcement       String @default("تسليم فوري عبر واتساب بعد تأكيد الدفع — ضمان على بيانات الحساب")
+  superAdminFeeEGP   Int    @default(10)
+  adminFeeEGP        Int    @default(20)
 }
 
 model AdminUser {
@@ -76,5 +116,5 @@ model AuditLog {
   action     String
   target     String   @default("")
   details    String   @default("")
-  createdAt  DateTime @default(now())
+  createdAt  DateTime  @default(now())
 }
